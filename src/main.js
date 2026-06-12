@@ -18,7 +18,7 @@ import { addAttackControls, createWeaponState, tryAttack, updateWeaponState } fr
 import { createWeaponView } from './game/weaponView.js';
 
 const ENEMIES_ENABLED = true;
-const MINIMAP_ENABLED = true;
+const MINIMAP_ENABLED = false;
 const GOD_MODE_ENABLED = false;
 
 class BootScene extends Phaser.Scene {
