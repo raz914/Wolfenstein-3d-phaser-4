@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import './styles.css';
-import { TEXTURE_COUNT, levelAssets, playableLevelAssets, soundAssets, texturePath } from './assets.js';
+import { TEXTURE_COUNT, levelAssets, playableLevelAssets, soundAssets } from './assets.js';
 import { textureKey } from './textureIds.js';
 import { parseLevelTmx } from './tmxParser.js';
 import { createMiniMap } from './game/minimap.js';
@@ -14,12 +14,45 @@ import {
 import { collectPickups, createPickupBillboards, createPlayerInventory } from './game/pickups.js';
 import { createClosedDoorMap, createPlayer, createPlayerControls, interactWithDoor, updatePlayer } from './game/player.js';
 import { createRaycastRenderer } from './game/raycastRenderer.js';
-import { addAttackControls, createWeaponState, tryAttack, updateWeaponState } from './game/weapons.js';
+import { addAttackControls, createWeaponState, switchWeapon, tryAttack, updateWeaponState } from './game/weapons.js';
 import { createWeaponView } from './game/weaponView.js';
 
 const ENEMIES_ENABLED = true;
 const MINIMAP_ENABLED = false;
 const GOD_MODE_ENABLED = false;
+
+const registerSpriteSheetTextureFrames = (textureManager, spriteSheetAsset) => {
+  const sourceImage = textureManager.get(spriteSheetAsset.key).getSourceImage();
+  const columns = Math.floor(sourceImage.width / spriteSheetAsset.frameWidth);
+
+  for (let textureId = 0; textureId < TEXTURE_COUNT; textureId += 1) {
+    const key = textureKey(textureId);
+    if (textureManager.exists(key)) {
+      textureManager.remove(key);
+    }
+
+    const frameX = (textureId % columns) * spriteSheetAsset.frameWidth;
+    const frameY = Math.floor(textureId / columns) * spriteSheetAsset.frameHeight;
+    const canvas = document.createElement('canvas');
+    canvas.width = spriteSheetAsset.frameWidth;
+    canvas.height = spriteSheetAsset.frameHeight;
+
+    const context = canvas.getContext('2d', { willReadFrequently: true });
+    context.drawImage(
+      sourceImage,
+      frameX,
+      frameY,
+      spriteSheetAsset.frameWidth,
+      spriteSheetAsset.frameHeight,
+      0,
+      0,
+      spriteSheetAsset.frameWidth,
+      spriteSheetAsset.frameHeight,
+    );
+
+    textureManager.addCanvas(key, canvas);
+  }
+};
 
 class BootScene extends Phaser.Scene {
   constructor() {
@@ -51,14 +84,12 @@ class BootScene extends Phaser.Scene {
       this.load.text(levelAsset.key, levelAsset.path);
     }
 
-    for (let textureId = 0; textureId < TEXTURE_COUNT; textureId += 1) {
-      this.load.image(textureKey(textureId), texturePath(textureId));
-    }
-
     this.registry.set('soundManifest', soundAssets);
   }
 
   create() {
+    registerSpriteSheetTextureFrames(this.textures, levelAssets.spriteSheet);
+
     const levels = playableLevelAssets.map((levelAsset, index) => ({
       ...parseLevelTmx(this.cache.text.get(levelAsset.key)),
       index,
@@ -203,12 +234,12 @@ class GameScene extends Phaser.Scene {
     }).setOrigin(0.5).setDepth(20);
 
     const levelLoaded = this.cache.text.exists(this.levelData.assetKey);
-    const loadedTextureCount = Array.from({ length: TEXTURE_COUNT }, (_, id) => id)
+    const registeredTextureCount = Array.from({ length: TEXTURE_COUNT }, (_, id) => id)
       .filter((id) => this.textures.exists(textureKey(id))).length;
 
     const warningCount = this.levelData.warnings.length;
 
-    this.add.text(width / 2, 52, `${this.levelData.name}.tmx: ${levelLoaded ? 'loaded' : 'missing'} | textures: ${loadedTextureCount}/${TEXTURE_COUNT} | walls: ${this.levelData.wallTextureIds.join(',')} | ceilings: ${this.levelData.ceilingTextureIds.join(',')} | map warnings: ${warningCount}`, {
+    this.add.text(width / 2, 52, `${this.levelData.name}.tmx: ${levelLoaded ? 'loaded' : 'missing'} | sprite textures: ${registeredTextureCount}/${TEXTURE_COUNT} | walls: ${this.levelData.wallTextureIds.join(',')} | ceilings: ${this.levelData.ceilingTextureIds.join(',')} | map warnings: ${warningCount}`, {
       fontFamily: 'Arial, sans-serif',
       fontSize: '14px',
       color: '#c8d0dc',
@@ -250,6 +281,11 @@ class GameScene extends Phaser.Scene {
     const collected = collectPickups(this.player, this.inventory, this.levelData.items);
     if (collected.length > 0) {
       this.setFeedback(collected[collected.length - 1]);
+    }
+
+    const switchMessage = switchWeapon(this.keys, this.inventory);
+    if (switchMessage) {
+      this.setFeedback(switchMessage);
     }
 
     const attackMessage = tryAttack(this.keys, this.inventory, this.weaponState, (attack) => (

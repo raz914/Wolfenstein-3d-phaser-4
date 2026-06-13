@@ -107,15 +107,15 @@
   <object id="51" gid="46" x="3072" y="2048" width="256" height="256"/>
  </objectgroup>
  <objectgroup id="8" name="doors">
-  <object id="1" gid="7" x="2560" y="3584" width="256" height="256"/>
-  <object id="2" gid="7" x="3072" y="2816" width="256" height="256"/>
-  <object id="65" gid="7" x="2564" y="2044" width="256" height="256"/>
-  <object id="3" gid="7" x="1280" y="3328" width="256" height="256"/>
-  <object id="4" gid="7" x="1024" y="2304" width="256" height="256"/>
-  <object id="64" gid="7" x="1024" y="2304" width="256" height="256"/>
-  <object id="5" gid="7" x="1280" y="1024" width="256" height="256"/>
-  <object id="6" gid="7" x="2560" y="768" width="256" height="256"/>
-  <object id="7" gid="7" x="3328" y="1280" width="256" height="256"/>
+  <object id="1" gid="4" x="2560" y="3584" width="256" height="256"/>
+  <object id="2" gid="4" x="3072" y="2816" width="256" height="256"/>
+  <object id="65" gid="4" x="2564" y="2044" width="256" height="256"/>
+  <object id="3" gid="4" x="1280" y="3328" width="256" height="256"/>
+  <object id="4" gid="4" x="1024" y="2304" width="256" height="256"/>
+  <object id="64" gid="4" x="1024" y="2304" width="256" height="256"/>
+  <object id="5" gid="4" x="1280" y="1024" width="256" height="256"/>
+  <object id="6" gid="4" x="2560" y="768" width="256" height="256"/>
+  <object id="7" gid="4" x="3328" y="1280" width="256" height="256"/>
   <object id="41" gid="9" x="256" y="768" width="256" height="256"/>
  </objectgroup>
 </map>

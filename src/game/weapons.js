@@ -30,6 +30,14 @@ const weaponSettings = Object.freeze({
   },
 });
 
+const weaponOrder = Object.freeze(['knife', 'pistol', 'rifle']);
+
+const weaponLabels = Object.freeze({
+  knife: 'Knife',
+  pistol: 'Pistol',
+  rifle: 'Rifle',
+});
+
 export const createWeaponState = () => ({
   attackTimer: 0,
   attackDuration: 260,
@@ -39,10 +47,36 @@ export const createWeaponState = () => ({
 export const addAttackControls = (scene, keys) => {
   keys.attackSpace = scene.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.SPACE);
   keys.attackEnter = scene.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.ENTER);
+  keys.switchWeapon = scene.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.TAB);
 };
 
 export const updateWeaponState = (weaponState, delta) => {
   weaponState.attackTimer = Math.max(0, weaponState.attackTimer - delta);
+};
+
+export const switchWeapon = (keys, inventory) => {
+  if (!Phaser.Input.Keyboard.JustDown(keys.switchWeapon)) {
+    return null;
+  }
+
+  const ownedWeapons = weaponOrder.filter((weapon) => (inventory.ownedWeapons ?? ['knife']).includes(weapon));
+  if (ownedWeapons.length < 2) {
+    return null;
+  }
+
+  const currentIndex = weaponOrder.indexOf(inventory.weapon);
+  const startIndex = currentIndex === -1 ? 0 : currentIndex;
+
+  for (let offset = 1; offset <= weaponOrder.length; offset += 1) {
+    const nextWeapon = weaponOrder[(startIndex + offset) % weaponOrder.length];
+
+    if (ownedWeapons.includes(nextWeapon)) {
+      inventory.weapon = nextWeapon;
+      return `${weaponLabels[nextWeapon]} equipped`;
+    }
+  }
+
+  return null;
 };
 
 export const tryAttack = (keys, inventory, weaponState, resolveAttack = null) => {
@@ -57,19 +91,13 @@ export const tryAttack = (keys, inventory, weaponState, resolveAttack = null) =>
   const settings = weaponSettings[inventory.weapon];
 
   if (settings.ammoCost > 0 && inventory.ammo < settings.ammoCost) {
-    inventory.weapon = 'knife';
-    return 'No ammo - knife equipped';
+    return 'No ammo';
   }
 
   inventory.ammo -= settings.ammoCost;
   const weaponUsed = inventory.weapon;
   weaponState.attackTimer = weaponState.attackDuration;
   const attackMessage = resolveAttack?.({ weapon: weaponUsed, ...settings }) ?? settings.feedback;
-
-  if (settings.ammoCost > 0 && inventory.ammo === 0) {
-    inventory.weapon = 'knife';
-    return `${attackMessage} - knife equipped`;
-  }
 
   return attackMessage;
 };

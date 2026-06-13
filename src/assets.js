@@ -4,8 +4,6 @@ export const SPRITE_SHEET_KEY = 'sprite-sheet';
 
 export const TEXTURE_COUNT = 79;
 
-export const texturePath = (textureId) => `resources/assets/textures/${textureId}.png`;
-
 export const levelAssets = Object.freeze({
   level0: {
     key: LEVEL_0_KEY,

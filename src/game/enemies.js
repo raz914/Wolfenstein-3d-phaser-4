@@ -4,12 +4,13 @@ const enemySettings = Object.freeze({
   'brown-soldier': {
     baseTextureId: TextureId.SOLDIER_BROWN_0,
     walkFrames: 4,
+    attackFrameOffsets: [4, 5],
     attackFrames: 2,
-    hurtFrames: 2,
-    deathFrames: 5,
+    hurtFrames: 1,
+    deathFrames: 4,
     attackOffset: 4,
-    hurtOffset: 6,
-    deathOffset: 6,
+    hurtOffset: 5,
+    deathOffset: 7,
     health: 100,
     speed: 1.15,
     attackDistance: 3,
@@ -17,22 +18,22 @@ const enemySettings = Object.freeze({
     damage: 5,
     scale: 0.9,
   },
-'blue-soldier': {
-baseTextureId: TextureId.SOLDIER_BLUE_0,
-walkFrames: 4,
-attackFrames: 2,
-hurtFrames: 1,
-deathFrames: 4,
-attackOffset: 4,
-hurtOffset: 6,
-deathOffset: 7,
-health: 300,
-speed: 1.25,
-attackDistance: 4,
-attackCooldown: 900,
-damage: 7,
-scale: 0.86,
-},
+  'blue-soldier': {
+    baseTextureId: TextureId.SOLDIER_BLUE_0,
+    walkFrames: 4,
+    attackFrames: 2,
+    hurtFrames: 1,
+    deathFrames: 4,
+    attackOffset: 4,
+    hurtOffset: 6,
+    deathOffset: 7,
+    health: 300,
+    speed: 1.25,
+    attackDistance: 4,
+    attackCooldown: 900,
+    damage: 7,
+    scale: 0.86,
+  },
   rat: {
     baseTextureId: TextureId.RAT_0,
     walkFrames: 4,
@@ -113,6 +114,9 @@ const setEnemyState = (enemy, state) => {
 
 const getFrameCount = (enemy) => {
   const settings = enemySettings[enemy.type];
+  if (enemy.state === 'attack' && settings.attackFrameOffsets) {
+    return settings.attackFrameOffsets.length;
+  }
   if (enemy.state === 'attack') return settings.attackFrames;
   if (enemy.state === 'hurt') return settings.hurtFrames;
   if (enemy.state === 'death') return settings.deathFrames;
@@ -121,6 +125,9 @@ const getFrameCount = (enemy) => {
 
 const getStateOffset = (enemy) => {
   const settings = enemySettings[enemy.type];
+  if (enemy.state === 'attack' && settings.attackFrameOffsets) {
+    return settings.attackFrameOffsets[Math.min(enemy.frame, settings.attackFrameOffsets.length - 1)];
+  }
   if (enemy.state === 'attack') return settings.attackOffset;
   if (enemy.state === 'hurt') return settings.hurtOffset;
   if (enemy.state === 'death') return settings.deathOffset;

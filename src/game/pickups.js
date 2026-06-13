@@ -2,6 +2,7 @@ export const createPlayerInventory = () => ({
   health: 100,
   ammo: 0,
   weapon: 'knife',
+  ownedWeapons: ['knife'],
   hasKey: false,
 });
 
@@ -31,7 +32,13 @@ export const collectPickups = (player, inventory, items) => {
     } else if (item.type === 'ammo') {
       inventory.ammo += 8;
     } else if (item.type === 'weapon') {
-      inventory.weapon = item.textureId === 15 ? 'rifle' : 'pistol';
+      const weapon = item.textureId === 15 ? 'rifle' : 'pistol';
+      inventory.weapon = weapon;
+      inventory.ammo += 10;
+
+      if (!inventory.ownedWeapons.includes(weapon)) {
+        inventory.ownedWeapons.push(weapon);
+      }
     } else if (item.type === 'key') {
       inventory.hasKey = true;
     }

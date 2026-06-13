@@ -172,7 +172,7 @@ const content = [
     ['config.width / config.height', 'src/main.js', 'Sets the Phaser game canvas size to 960 x 540.'],
     ['config.pixelArt', 'src/main.js', 'Keeps retro pixel textures crisp.'],
     ['LEVEL_0_KEY / LEVEL_1_KEY', 'src/assets.js', 'Cache keys used for loading TMX level text.'],
-    ['TEXTURE_COUNT', 'src/assets.js', 'Number of individual texture images loaded from resources/assets/textures.'],
+    ['TEXTURE_COUNT', 'src/assets.js', 'Number of 256 x 256 texture frames registered from resources/assets/levels/sprite_sheet.png.'],
     ['levelAssets', 'src/assets.js', 'Manifest for TMX map paths and the sprite sheet.'],
     ['playableLevelAssets', 'src/assets.js', 'Ordered list of levels used by the game progression.'],
     ['soundAssets', 'src/assets.js', 'Audio manifest retained for sound loading/use.'],
@@ -208,8 +208,7 @@ const content = [
     ['resources/assets/levels/level_0.tmx', 'First playable Tiled level.'],
     ['resources/assets/levels/level_1.tmx', 'Second playable Tiled level.'],
     ['resources/assets/levels/textures.tsx', 'Tiled tileset definition pointing at sprite_sheet.png.'],
-    ['resources/assets/levels/sprite_sheet.png', 'Tileset image used by Tiled objects and visual editing.'],
-    ['resources/assets/textures/*.png', 'Individual texture files used by the raycast renderer and HUD.'],
+    ['resources/assets/levels/sprite_sheet.png', 'Single source tileset image used by Tiled and sliced into runtime texture frames.'],
     ['Wolfenstein-3D-Clone-main-python', 'Reference Python project/assets retained in the repository.'],
   ], twoCol),
 

@@ -46,9 +46,9 @@
   <object id="20" gid="46" x="3072" y="1536" width="256" height="256"/>
  </objectgroup>
  <objectgroup id="7" name="doors">
-  <object id="2" gid="7" x="2560" y="1280" width="256" height="256"/>
-  <object id="3" gid="7" x="1280" y="1280" width="256" height="256"/>
-  <object id="4" gid="7" x="512" y="1536" width="256" height="256"/>
+  <object id="2" gid="4" x="2560" y="1280" width="256" height="256"/>
+  <object id="3" gid="4" x="1280" y="1280" width="256" height="256"/>
+  <object id="4" gid="4" x="512" y="1536" width="256" height="256"/>
   <object id="21" gid="9" x="3584" y="1792" width="256" height="256"/>
  </objectgroup>
 </map>
